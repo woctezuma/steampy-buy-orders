@@ -19,7 +19,7 @@ def cancel_buy_orders(
             if any(s in e["item_name"] for s in names_to_keep):
                 continue
             print(f"{e['item_name']} -> {e['order_id']}")
-            steam_client.market.cancel_sell_order(e["order_id"])
+            steam_client.market.cancel_buy_order(e["order_id"])
             time.sleep(COOLDOWN_IN_SECONDS)
 
 
@@ -45,7 +45,6 @@ def set_buy_orders(
                 card_name = market_name.lstrip(f"{app_id}-")
                 if card_name in card_names_with_existing_buy_orders:
                     continue
-                print("TODO")
 
                 try:
                     response = steam_client.market.create_buy_order(
