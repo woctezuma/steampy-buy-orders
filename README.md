@@ -32,6 +32,8 @@ pip install -r requirements.txt
 
 - Specify the target prices along with the appIDs of interest in `data/price_to_appids.json`.
 
+- Optionally, exclude specific appIDs from certain prices in `data/price_to_appids.to_skip.json` (e.g., cards you do not want to place buy orders for).
+
 ## Usage
 
 - To automatically set buy orders, run:
