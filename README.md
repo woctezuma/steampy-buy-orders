@@ -3,7 +3,7 @@
 [![Code Quality][codacy-image]][codacy]
 
 > [!Warning]
-> I have cleaned up the original script, which was messy, but I have not tested the result. **Use at your own risk!**
+> Buy orders use real money. Review the dry-run output carefully before using `--apply`.
 
 This repository contains Python code to automatically set buy orders with [`steampy`][steampy].
 
@@ -36,10 +36,25 @@ pip install -r requirements.txt
 
 ## Usage
 
-- To automatically set buy orders, run:
+- To preview planned cancellations and new buy orders without changing any orders, run:
 
 ```bash
 python apply_workflow.py
+```
+
+  The dry run still logs in and fetches your current Steam Market listings.
+
+- To execute the planned cancellations and buy orders, explicitly run:
+
+```bash
+python apply_workflow.py --apply
+```
+
+## Tests
+
+```bash
+python -m pip install pytest
+python -m pytest tests/ -v
 ```
 
 ## References

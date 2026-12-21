@@ -12,12 +12,12 @@ class TestGetTargetAppids:
     def test_single_price(self) -> None:
         price_to_appids = {"5": [730, 440]}
         result = get_target_appids(price_to_appids)
-        assert sorted(result) == [440, 730]
+        assert result == [440, 730]
 
     def test_multiple_prices_with_overlap(self) -> None:
         price_to_appids = {"5": [730, 440], "6": [440, 570]}
         result = get_target_appids(price_to_appids)
-        assert sorted(result) == [440, 570, 730]
+        assert result == [440, 570, 730]
 
     def test_empty_input(self) -> None:
         result = get_target_appids({})
@@ -53,30 +53,41 @@ class TestCleanPriceToAppids:
         price_to_appids = {"5": [730, 440, 570]}
         to_skip = {"5": [440]}
         result = clean_price_to_appids(price_to_appids, to_skip)
-        assert sorted(result["5"]) == [570, 730]
+        assert result == {"5": [570, 730]}
 
     def test_no_skip_entry_for_price(self) -> None:
         price_to_appids = {"5": [730, 440]}
         to_skip = {"6": [440]}
         result = clean_price_to_appids(price_to_appids, to_skip)
-        assert sorted(result["5"]) == [440, 730]
+        assert result == {"5": [440, 730]}
 
     def test_empty_to_skip(self) -> None:
         price_to_appids = {"5": [730, 440]}
         result = clean_price_to_appids(price_to_appids, {})
-        assert sorted(result["5"]) == [440, 730]
+        assert result == {"5": [440, 730]}
 
     def test_skip_all_appids(self) -> None:
         price_to_appids = {"5": [730, 440]}
         to_skip = {"5": [730, 440]}
         result = clean_price_to_appids(price_to_appids, to_skip)
-        assert result["5"] == []
+        assert result == {"5": []}
 
     def test_skip_appids_not_in_list(self) -> None:
         price_to_appids = {"5": [730, 440]}
         to_skip = {"5": [999]}
         result = clean_price_to_appids(price_to_appids, to_skip)
-        assert sorted(result["5"]) == [440, 730]
+        assert result == {"5": [440, 730]}
+
+    def test_does_not_mutate_inputs(self) -> None:
+        price_to_appids = {"5": [730, 440, 570]}
+        to_skip = {"5": [440]}
+
+        result = clean_price_to_appids(price_to_appids, to_skip)
+
+        assert result == {"5": [570, 730]}
+        assert result is not price_to_appids
+        assert price_to_appids == {"5": [730, 440, 570]}
+        assert to_skip == {"5": [440]}
 
 
 if __name__ == "__main__":
