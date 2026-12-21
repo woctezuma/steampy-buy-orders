@@ -1,3 +1,5 @@
+import argparse
+
 from steampy.client import SteamClient
 
 from src.data_utils import (
@@ -12,7 +14,7 @@ from src.print_utils import show_low_quantity_buy_orders
 from src.utils import clean_price_to_appids, get_appid_to_cards, get_target_appids
 
 
-def main() -> None:
+def main(apply: bool = False) -> None:
     secrets = load_json(SECRETS_FNAME)
 
     steam_client = SteamClient(secrets["api_key"])
@@ -22,6 +24,11 @@ def main() -> None:
     listings = steam_client.market.get_my_market_listings()
 
     show_low_quantity_buy_orders(listings, quantity_threshold=3)
+
+    if not apply:
+        print(
+            "Dry run: no orders will be changed. Use --apply to execute the workflow.",
+        )
 
     ## Clean dictionary
 
@@ -43,6 +50,7 @@ def main() -> None:
             "Survivalist",
             "Zombie",
         ),
+        dry_run=not apply,
     )
 
     ## Set buy orders
@@ -57,8 +65,20 @@ def main() -> None:
         price_to_appids,
         appid_to_cards,
         quantity=100,
+        dry_run=not apply,
     )
 
 
+def cli() -> None:
+    parser = argparse.ArgumentParser(description="Preview or apply Steam buy orders.")
+    parser.add_argument(
+        "--apply",
+        action="store_true",
+        help="cancel and create buy orders instead of only printing planned actions",
+    )
+    args = parser.parse_args()
+    main(apply=args.apply)
+
+
 if __name__ == "__main__":
-    main()
+    cli()

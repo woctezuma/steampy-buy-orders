@@ -1,8 +1,7 @@
 def get_target_appids(price_to_appids: dict[str, list[int]]) -> list[int]:
-    target_appids = []
-    for app_list in price_to_appids.values():
-        target_appids += app_list
-    return list(set(target_appids))
+    return sorted(
+        {app_id for app_list in price_to_appids.values() for app_id in app_list},
+    )
 
 
 def get_appid_to_cards(
@@ -23,11 +22,14 @@ def clean_price_to_appids(
     price_to_appids: dict[str, list[int]],
     price_to_appids_to_skip: dict[str, list[int]],
 ) -> dict[str, list[int]]:
-    for price, appids in price_to_appids.items():
+    cleaned_price_to_appids = {
+        price: sorted(appids) for price, appids in price_to_appids.items()
+    }
+    for price, appids in cleaned_price_to_appids.items():
         if price in price_to_appids_to_skip:
             inter = set(appids).intersection(price_to_appids_to_skip[price])
             diff = set(appids).difference(price_to_appids_to_skip[price])
 
-            print(f"[price: {price} cents] Removing {sorted(inter, key=str)}")
-            price_to_appids[price] = list(diff)
-    return price_to_appids
+            print(f"[price: {price} cents] Removing {sorted(inter)}")
+            cleaned_price_to_appids[price] = sorted(diff)
+    return cleaned_price_to_appids
